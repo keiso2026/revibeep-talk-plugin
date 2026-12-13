@@ -5,8 +5,9 @@ samples (prototype/samples/) and said to implement in this
 direction, approving the decision points in section 7 as
 recommended. v1.0.0 source implementation complete and verified
 locally on Linux (see PROGRESS.md for test count / CPU / UI
-capture). The Mac build always waits for a separate user
-instruction, even after the source is done.
+capture). Mac build succeeded on GitHub Actions 2026-12-13
+(Run #1; artifact ReviBeepTalk-macOS with VST3 + AU, vtool
+minos Intel 10.13 / Apple Silicon 11.0). DAW check pending.
 Date: 2026-12-13
 
 ## 1. Basic Information
@@ -15,9 +16,9 @@ Date: 2026-12-13
 - Type: Monophonic singing/talking voice instrument (VSTi) modelled
   on the idea of old PC beeper speech: a formant-synthesised voice
   pushed through a 1-bit PWM beeper stage and a small-speaker
-  band-limit. The historical references (PC-9801 beeper speech
-  software, LPC toy speech of the Speak & Spell kind) are sonic
-  models only; the product name and GUI do NOT use those trademarks.
+  band-limit. The historical references (old home-computer
+  beeper speech software, LPC toy speech) are sonic models only;
+  the product name and GUI do NOT use any hardware trademark.
 - Vendor: keiso (internal metadata only. GUI shows the plugin name only)
 - Manufacturer code: Keis (unchanged) / Plugin code: RVBT (proposed)
 - Formats: VST3 / AU / Standalone, JUCE 8.0.10, GitHub Actions
@@ -41,16 +42,16 @@ Date: 2026-12-13
   2026-12-12), so changing a preset never resets the output level.
 
 ## 2. Concept / what is modelled
-The user asked (2026-12-13) for a plugin in the spirit of the old
-PC-9801 beeper speech software, where the 1-bit beeper was driven
-with PWM-like control so it seemed to talk, at roughly Speak & Spell
-quality. The musical idea: choose a consonant and a vowel with MIDI
+The user asked (2026-12-13) for a plugin in the spirit of old
+home-computer beeper speech software, where the 1-bit beeper was
+driven with PWM-like control so it seemed to talk, at roughly
+LPC toy-speech quality. The musical idea: choose a consonant and a vowel with MIDI
 notes below the singing range, then play pitch notes from around C3
 up, so the beeper voice sings syllable by syllable.
 
 Design consequence: intelligibility comes from a formant voice
 (glottal pulse source + parallel formant resonators + noise for
-consonants, the classic SAM / formant-synth approach), and the
+consonants, the classic formant-synth approach), and the
 "beeper" character comes from a separate output stage (1-bit PWM
 quantisation at a variable carrier rate + small-speaker band-limit)
 that can be blended from clean formant voice to full beeper. The two
@@ -230,10 +231,16 @@ already in the template code - do not re-implement:
   ASCII, 28 px), contents stored in the plugin state so they survive
   DAW project save/load. Master is not part of the snapshots.
 
-Deliverable alongside the plugin: an example MIDI file (C major,
-song starting at file bar 5, ASCII-only text, melody track +
-selector track on the same channel) singing a short known phrase,
-so the mapping can be tried in the DAW immediately.
+Deliverable alongside the plugin: example MIDI files (C major or
+A minor, song starting at file bar 5, ASCII-only text, melody
+track + selector track on the same channel) singing well-known
+public-domain children's songs, so the mapping can be tried in
+the DAW immediately. Four songs: Furusato (verse 1, 80 BPM, 3/4),
+Nanatsunoko (full song, 100 BPM), Sakura Sakura (original
+lyrics, A minor, 90 BPM) and Katatsumuri (verse 1 + refrain,
+100 BPM). (Replaced 2026-12-13: the original example was
+"Kaeru no Uta", whose lyrics/music are still in copyright, so it
+was withdrawn at the user's request.)
 
 ## 6. GUI (draft)
 ```

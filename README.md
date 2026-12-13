@@ -28,9 +28,11 @@ Formats: VST3 / AU / Standalone (JUCE 8.0.10).
 Minimum macOS: Intel 10.13 or later / Apple Silicon 11 or later
 (deployment target 10.13, verified with vtool after a Mac build).
 
-Status: v1.0.0 source implemented and verified locally on Linux
-(DSP tests + UI capture). Mac build not yet run - waiting for the
-user's separate instruction. See SPEC.md and PROGRESS.md.
+Status: v1.0.0 Mac build succeeded on GitHub Actions
+(2026-12-13, Run #1, artifact ReviBeepTalk-macOS 12.5 MB with
+VST3 + AU; vtool minos Intel 10.13 / Apple Silicon 11.0 for
+VST3, AU and Standalone). DAW check pending. See SPEC.md and
+PROGRESS.md.
 Repository: keiso2026/revibeep-talk-plugin
 
 ## 使い方（MIDIマッピング）
@@ -44,10 +46,18 @@ Repository: keiso2026/revibeep-talk-plugin
 | 24〜35 | 子音1：白鍵が五十音の行（24=なし、26=k、28=s、29=t、31=n、33=h、35=m）、黒鍵が濁音側（25=g、27=z、30=d、32=b、34=p） |
 | 12〜23 | 母音：12=a、14=i、16=u、17=e、19=o（白鍵） |
 
-- 選択キーはラッチ式です。音程ノートの少し前に短く置いてください
-  （例MIDI `revibeep-talk_example_kaeru_120bpm_start-at-bar5.mid`
-  では、メロディと選択キーを別トラック・同一チャンネルに分け、
-  選択キーを各音の直前の隙間に置いています）
+- 選択キーはラッチ式です。音程ノートの少し前に短く置いてください。
+  例MIDIを4曲同梱しています（いずれも著作権切れの童謡・唱歌、
+  曲はファイル上5小節目から、メロディと選択キーを別トラック・
+  同一チャンネルに分け、選択キーを各音の直前の隙間に置いています）：
+  - `revibeep-talk_example_furusato_80bpm_start-at-bar5.mid`
+    （ふるさと1番、Cメジャー、3/4）
+  - `revibeep-talk_example_nanatsunoko_100bpm_start-at-bar5.mid`
+    （七つの子 全曲、Cメジャー）
+  - `revibeep-talk_example_sakura-sakura_90bpm_start-at-bar5.mid`
+    （さくらさくら、Aマイナー、元の歌詞「弥生の空は」）
+  - `revibeep-talk_example_katatsumuri_100bpm_start-at-bar5.mid`
+    （かたつむり1番＋つのだせ、Cメジャー）
 - GUIのボタンでも同じ選択ができます。選択中の音節はローマ字で
   表示されます（例：ka、shi、kya、n、(tsu)、(a)=息）
 
@@ -115,8 +125,9 @@ done
 
 1. Studio One などの DAW を起動します（起動時にスキャンされます）。すでに起動していた場合はプラグインの再スキャンを実行してください
 2. インストゥルメント一覧に **ReviBeep Talk**（keiso 製）が表示されれば成功です
-3. 例MIDIを読み込み、メロディと選択キーの2トラックを
-   ReviBeep Talkへ送って「かえるのうた」が歌えるか確認します
+3. 例MIDI（ふるさと／七つの子／さくらさくら／かたつむり）を
+   読み込み、メロディと選択キーの2トラックを
+   ReviBeep Talkへ送って歌えるか確認します
 4. 確認観点：子音・母音の聞き分け（特にk/t/p、s/h）、
    レガートと再発音の切り替わり、Beep Amountを上げたときの
    聞き取りやすさ、無音時にキャリア音が漏れないこと
