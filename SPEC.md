@@ -7,8 +7,13 @@ recommended. v1.0.0 source implementation complete and verified
 locally on Linux (see PROGRESS.md for test count / CPU / UI
 capture). Mac build succeeded on GitHub Actions 2026-12-13
 (Run #1; artifact ReviBeepTalk-macOS with VST3 + AU, vtool
-minos Intel 10.13 / Apple Silicon 11.0). DAW check pending.
-Date: 2026-12-13
+minos Intel 10.13 / Apple Silicon 11.0). DAW launch confirmed by
+the user 2026-12-14. v1.1.0 source: factory presets set all ten
+voice parameters, Clean Formant first and power-on default,
+numbered preset names (section 5); Mac build succeeded on
+GitHub Actions 2026-12-14 (Run #5, artifact with VST3 + AU,
+vtool minos Intel 10.13 / Apple Silicon 11.0).
+Date: 2026-12-13 (v1.1.0 notes 2026-12-14)
 
 ## 1. Basic Information
 - Name: ReviBeep Talk (proposed)
@@ -155,8 +160,9 @@ Rules:
   formant tracking is off.
 - Pitch bend: +/- 2 semitones. CC1: vibrato depth (adds to the
   Vibrato Depth knob). CC11: expression (level). CC74: formant
-  shift. Program change: factory presets 0-11, then user presets in
-  menu order (ReviChip 77 pattern).
+  shift. Program change: factory presets 0-11 (PC 0 = 001 Clean
+  Formant ... PC 11 = 012 Broken Speaker), then user presets in
+  menu order from PC 12 (displayed 013, 014, ...).
 - The GUI shows the currently selected syllable in romaji (for
   example "ka", "shi", "n") and offers clickable consonant/vowel
   buttons that set the same latched selection, for auditioning
@@ -184,45 +190,66 @@ Rules:
 | Parameter | Range | Default | Notes |
 |---|---|---|---|
 | Formant | -50 to +50 % | 0 % | Scales all formant frequencies; voice size/age |
-| Breath | 0-100 % | 15 % | Aspiration noise mixed into the voiced source |
+| Breath | 0-100 % | 20 % | Aspiration noise mixed into the voiced source |
 | Consonant Level | -24 to +12 dB | 0 dB | Burst/frication/murmur level vs vowel |
 | Consonant Time | 50-200 % | 100 % | Scales consonant segment durations |
 | Vibrato Rate | 3-8 Hz | 5.5 Hz | |
 | Vibrato Depth | 0-100 cents | 25 cents | CC1 adds to this |
 | Glide | 0-300 ms | 60 ms | Legato pitch glide time |
-| Beep Amount | 0-100 % | 70 % | Blend clean voice <-> 1-bit PWM beeper |
+| Beep Amount | 0-100 % | 0 % | Blend clean voice <-> 1-bit PWM beeper |
 | PWM Rate | 4-32 kHz | 16 kHz | Beeper carrier rate; lower = coarser/grittier |
-| Speaker | 0-100 % | 60 % | Small-speaker band-limit strength |
+| Speaker | 0-100 % | 0 % | Small-speaker band-limit strength |
 | Master | -24 to +12 dB | 0 dB | dB slider; excluded from presets and A/B |
 
 Not in v1.0: polyphony, English phonemes, text input, chorus/reverb
 (use the user's own effect plugins), per-phoneme editing.
 
 ## 5. Presets (10 or more from v1.0 - standing user rule)
-Factory presets are voice characters; they set the parameters above
-except Master, and never change the selected syllable.
-1. Beep Talk - defaults (Beep 70 %, PWM 16 kHz, Speaker 60 %)
-2. PC Beeper - Beep 100 %, PWM 12 kHz, Speaker 85 %, Breath 5 %
-3. Toy Speech - Beep 85 %, PWM 8 kHz, Speaker 75 %, Formant -10 %,
-   Consonant Time 130 %
-4. Clean Formant - Beep 0 %, Speaker 0 %, Breath 20 %
-5. Chip Singer - Beep 55 %, PWM 20 kHz, Vibrato 6 Hz / 45 cents,
-   Glide 40 ms
-6. Child Beep - Formant +35 %, Breath 25 %, Beep 60 %
-7. Deep Narrator - Formant -30 %, Breath 8 %, Vibrato Depth 10 cents,
-   Glide 90 ms
-8. Robot Announcer - Formant -15 %, Vibrato Depth 0, Glide 0 ms,
-   Consonant Time 80 %, Beep 80 %
-9. Whisper Beep - Breath 85 %, Beep 50 %, Speaker 50 %
-10. Telephone Voice - Beep 25 %, Speaker 100 %, Formant +5 %
-11. Bright Voice - Formant +18 %, Breath 30 %, Vibrato 5.8 Hz / 35 cents
-12. Broken Speaker - Beep 100 %, PWM 5 kHz, Speaker 90 %,
-    Consonant Level +4 dB
+Factory presets are voice characters. Since v1.1.0 (user feedback
+2026-12-14: the v1.0.0 "only listed parameters" behaviour left
+e.g. Consonant Level unchanged and was confusing) every factory
+preset sets ALL ten voice parameters below; only Master and the
+selected syllable are never touched. Values not listed in the
+original v1.0.0 spec are filled with the former parameter
+defaults (Formant 0, Breath 15, Consonant Level 0, Consonant
+Time 100, Vibrato 5.5 Hz / 25 cents, Glide 60, Beep 70,
+PWM 16 kHz, Speaker 60). Display names are numbered to match
+program change + 1, Clean Formant is first in the menu and is
+the power-on default of a fresh instance (the parameter defaults
+themselves are the Clean Formant values, so double-click reset
+agrees with the displayed preset).
+
+| # | Preset | Form | Breath | ConsLv | ConsTm | VibRate | VibDep | Glide | Beep | PWM | Speaker |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 001 | Clean Formant (default) | 0 | 20 | 0 | 100 | 5.5 | 25 | 60 | 0 | 16k | 0 |
+| 002 | Beep Talk | 0 | 15 | 0 | 100 | 5.5 | 25 | 60 | 70 | 16k | 60 |
+| 003 | PC Beeper | 0 | 5 | 0 | 100 | 5.5 | 25 | 60 | 100 | 12k | 85 |
+| 004 | Toy Speech | -10 | 15 | 0 | 130 | 5.5 | 25 | 60 | 85 | 8k | 75 |
+| 005 | Chip Singer | 0 | 15 | 0 | 100 | 6.0 | 45 | 40 | 55 | 20k | 60 |
+| 006 | Child Beep | +35 | 25 | 0 | 100 | 5.5 | 25 | 60 | 60 | 16k | 60 |
+| 007 | Deep Narrator | -30 | 8 | 0 | 100 | 5.5 | 10 | 90 | 70 | 16k | 60 |
+| 008 | Robot Announcer | -15 | 15 | 0 | 80 | 5.5 | 0 | 0 | 80 | 16k | 60 |
+| 009 | Whisper Beep | 0 | 85 | 0 | 100 | 5.5 | 25 | 60 | 50 | 16k | 50 |
+| 010 | Telephone Voice | +5 | 15 | 0 | 100 | 5.5 | 25 | 60 | 25 | 16k | 100 |
+| 011 | Bright Voice | +18 | 30 | 0 | 100 | 5.8 | 35 | 60 | 70 | 16k | 60 |
+| 012 | Broken Speaker | 0 | 15 | +4 | 100 | 5.5 | 25 | 60 | 100 | 5k | 90 |
+
+(Units: Formant/Breath/ConsTm/Beep/Speaker %, ConsLv dB,
+VibRate Hz, VibDep cents, Glide ms.)
+Program change: PC 0-11 select 001-012 above; PC 12 and up
+select user presets in menu order, displayed with continuing
+numbers ("013: User: <name>", ...). Note: because the factory
+order changed in v1.1.0, a project saved with v1.0.0 keeps its
+parameter values on restore but the displayed preset name may
+differ from the one originally chosen; no migration code is
+written for this (standing compatibility rule).
 
 Plus the series-standard features (standing user rule, 2026-12-03),
 already in the template code - do not re-implement:
 - User presets: save current settings under a user-given name, shown
-  in the same preset menu below a separator as "User: <name>", with
+  in the same preset menu below a separator as
+  "013: User: <name>" (numbering continues from the factory
+  presets, matching program change + 1), with
   save / delete. Stored as one JSON file per preset in the user's
   application data folder under keiso/ReviBeep Talk/User Presets.
   No file IO on the audio thread. Master is not stored.

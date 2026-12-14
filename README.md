@@ -16,8 +16,11 @@
 - Formant／Breath／Consonant Level・Time／Vibrato／Glide
 - Masterはプリセット／A・B比較の対象外（切り替えても音量は
   戻りません）。楽器なのでONチェックボックスはありません
-- プログラムチェンジ対応（0〜11＝工場プリセット、12以降＝
-  ユーザープリセット表示順）。ピッチベンド±2半音、
+- 工場プリセットはMasterを除く全パラメータを設定します。
+  起動時のデフォルトは001: Clean Formantで、プリセット名には
+  番号が付きます（ユーザープリセットは013から）
+- プログラムチェンジ対応（0〜11＝工場プリセット001〜012、
+  12以降＝ユーザープリセット表示順）。ピッチベンド±2半音、
   CC1＝ビブラート加算、CC11＝エクスプレッション、
   CC74＝Formant
 - 12 factory presets, user preset save/delete
@@ -28,10 +31,11 @@ Formats: VST3 / AU / Standalone (JUCE 8.0.10).
 Minimum macOS: Intel 10.13 or later / Apple Silicon 11 or later
 (deployment target 10.13, verified with vtool after a Mac build).
 
-Status: v1.0.0 Mac build succeeded on GitHub Actions
-(2026-12-13, Run #1, artifact ReviBeepTalk-macOS 12.5 MB with
+Status: v1.1.0 Mac build succeeded on GitHub Actions
+(2026-12-14, Run #5, artifact ReviBeepTalk-macOS 12.5 MB with
 VST3 + AU; vtool minos Intel 10.13 / Apple Silicon 11.0 for
-VST3, AU and Standalone). DAW check pending. See SPEC.md and
+VST3, AU and Standalone). DAW launch of v1.0.0 was confirmed
+2026-12-14; v1.1.0 DAW check pending. See SPEC.md and
 PROGRESS.md.
 Repository: keiso2026/revibeep-talk-plugin
 
@@ -133,6 +137,18 @@ done
    聞き取りやすさ、無音時にキャリア音が漏れないこと
 
 ## Changelog
+
+### v1.1.0
+
+- Factory presets now set all ten voice parameters (Master
+  excluded); previously only the parameters listed per preset
+  changed, which left e.g. Consonant Level untouched.
+- 001: Clean Formant is first in the preset menu and the
+  power-on default. Preset names are numbered to match program
+  change + 1 (user presets continue from 013).
+- Note: projects saved with v1.0.0 keep their parameter values,
+  but the displayed preset name may differ because the factory
+  preset order changed.
 
 ### v1.0.0
 

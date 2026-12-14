@@ -1,10 +1,16 @@
 # ReviBeep Talk - Progress
 
 ## Status
+- v1.1.0 Mac build succeeded on GitHub Actions (2026-12-14,
+  Run #5, 7m03s, all steps success). Artifact
+  ReviBeepTalk-macOS (12.5 MB) contains VST3 + AU (downloaded
+  and contents verified); vtool minos Intel 10.13 / Apple
+  Silicon 11.0 for all formats. DAW check of v1.1.0 pending.
 - v1.0.0 Mac build succeeded on GitHub Actions (2026-12-13,
   Run #1, 5m18s, all steps success). Artifact
   ReviBeepTalk-macOS (12.5 MB) contains VST3 + AU (downloaded
-  and contents verified). DAW check pending.
+  and contents verified). DAW launch confirmed by the user
+  2026-12-14.
 - Plugin code RVBT, manufacturer Keis, vendor keiso,
   bundle ID com.keiso.revibeeptalk, repository
   keiso2026/revibeep-talk-plugin (Public).
@@ -53,6 +59,19 @@
     local prototype render and was left in place.
   - Local verification: see below.
 
+## Local verification (v1.1.0, 2026-12-14)
+- Linux build: success (VST3 / Standalone / Test / Capture, Release)
+- Tests: 88 checks, 0 failures (includes: every factory preset
+  sets all 10 parameters from maxed values with Master kept,
+  fresh instance = 001 Clean Formant values and display, user
+  preset numbering in menu and on the button, editor menu
+  sequences select / re-select same / dismiss / open repeatedly,
+  PC 0 / PC 11 / PC 12+ user / out of range)
+- CPU: 1.17% of one core (48 kHz, 10 s singing, Beep 100%)
+- UI capture: ui-capture.png (760x516 at 2x), visually checked -
+  "001: Clean Formant" displayed, Beep/Speaker 0 %, Breath 20 %,
+  v1.1.0 label, no overflow, overlap or clipped labels
+
 ## Local verification (2026-12-13)
 - Linux build: success (VST3 / Standalone / Test / Capture, Release)
 - DSP tests: 74 checks, 0 failures (Test/TestMain.cpp; includes editor menu sequences: open repeatedly, dismiss, re-select)
@@ -66,8 +85,25 @@
   model-name references in public text genericised in the same
   update round (user rule 2026-12-13).
 
+- 2026-12-14: DAW launch confirmed by the user. Feedback: factory
+  presets only setting their listed parameters (e.g. Consonant
+  Level never changing) was confusing. v1.1.0 source changes:
+  - Factory presets set ALL ten voice parameters (Master still
+    excluded); unlisted values filled with the former parameter
+    defaults. NaN "leave as-is" table abolished.
+  - Order: 001 Clean Formant first (power-on default; parameter
+    defaults are its values), then the previous relative order.
+    Display names numbered ("001: Clean Formant" ...); user
+    presets continue the numbering ("013: User: <name>") in both
+    the menu and the preset button, matching program change + 1.
+  - Program change verified: PC 0 = 001, PC 11 = 012, PC 12+ =
+    user presets in menu order, out of range ignored.
+  - Old projects: parameter values restore as saved, but the
+    displayed factory preset name may shift (order changed); no
+    migration code (standing compatibility rule).
+
 ## Pending
-- DAW check after delivery: consonant/vowel intelligibility
+- DAW listening check (v1.1.0): consonant/vowel intelligibility
   (k/t/p, s/h), legato vs re-articulation, beep blend balance,
   no carrier leak in silence. Formant/consonant tables may need
   one tuning round after the DAW listen (SPEC section 2).
