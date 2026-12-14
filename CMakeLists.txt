@@ -3,7 +3,7 @@
 cmake_minimum_required(VERSION 3.22)
 # Deployment target MUST be set before project() (standing rule).
 set(CMAKE_OSX_DEPLOYMENT_TARGET "10.13" CACHE STRING "Minimum macOS version")
-project(ReviBeepTalk VERSION 1.0.0)
+project(ReviBeepTalk VERSION 1.1.0)
 include(FetchContent)
 FetchContent_Declare(JUCE GIT_REPOSITORY https://github.com/juce-framework/JUCE.git GIT_TAG 8.0.10 GIT_SHALLOW TRUE)
 FetchContent_MakeAvailable(JUCE)
@@ -29,10 +29,10 @@ target_link_libraries(ReviBeepTalk PRIVATE juce::juce_audio_utils juce::juce_aud
 # -DREVIBEEPTALK_BUILD_TESTS=ON and run the produced console app.
 option(REVIBEEPTALK_BUILD_TESTS "Build the DSP test harness" OFF)
 if(REVIBEEPTALK_BUILD_TESTS)
-    juce_add_console_app(ReviBeepTalkTest PRODUCT_NAME "ReviBeepTalkTest" VERSION 1.0.0)
+    juce_add_console_app(ReviBeepTalkTest PRODUCT_NAME "ReviBeepTalkTest" VERSION 1.1.0)
     juce_generate_juce_header(ReviBeepTalkTest)
     target_sources(ReviBeepTalkTest PRIVATE Test/TestMain.cpp Source/PluginProcessor.cpp Source/PluginEditor.cpp Source/ParameterSnapshot.h Source/PluginDSP.h)
-    target_compile_definitions(ReviBeepTalkTest PRIVATE JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0 JucePlugin_Name="ReviBeep Talk" JucePlugin_Desc="Beeper speech singing voice instrument" JucePlugin_Manufacturer="keiso" JucePlugin_ManufacturerCode=0x4b656973 JucePlugin_PluginCode=0x52564254 JucePlugin_VersionString="1.0.0")
+    target_compile_definitions(ReviBeepTalkTest PRIVATE JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0 JucePlugin_Name="ReviBeep Talk" JucePlugin_Desc="Beeper speech singing voice instrument" JucePlugin_Manufacturer="keiso" JucePlugin_ManufacturerCode=0x4b656973 JucePlugin_PluginCode=0x52564254 JucePlugin_VersionString="1.1.0")
     target_link_libraries(ReviBeepTalkTest PRIVATE juce::juce_audio_utils juce::juce_audio_processors juce::juce_dsp juce::juce_gui_basics PUBLIC juce::juce_recommended_config_flags juce::juce_recommended_warning_flags)
 endif()
 
@@ -43,9 +43,9 @@ endif()
 # clipped labels (standing rule, 2026-12-07).
 option(REVIBEEPTALK_BUILD_CAPTURE "Build the UI capture tool" OFF)
 if(REVIBEEPTALK_BUILD_CAPTURE)
-    juce_add_console_app(ReviBeepTalkCapture PRODUCT_NAME "ReviBeepTalkCapture" VERSION 1.0.0)
+    juce_add_console_app(ReviBeepTalkCapture PRODUCT_NAME "ReviBeepTalkCapture" VERSION 1.1.0)
     juce_generate_juce_header(ReviBeepTalkCapture)
     target_sources(ReviBeepTalkCapture PRIVATE Tools/CaptureMain.cpp Source/PluginProcessor.cpp Source/PluginEditor.cpp Source/ParameterSnapshot.h Source/PluginDSP.h)
-    target_compile_definitions(ReviBeepTalkCapture PRIVATE JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0 JucePlugin_Name="ReviBeep Talk" JucePlugin_Desc="Beeper speech singing voice instrument" JucePlugin_Manufacturer="keiso" JucePlugin_ManufacturerCode=0x4b656973 JucePlugin_PluginCode=0x52564254 JucePlugin_VersionString="1.0.0")
+    target_compile_definitions(ReviBeepTalkCapture PRIVATE JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0 JucePlugin_Name="ReviBeep Talk" JucePlugin_Desc="Beeper speech singing voice instrument" JucePlugin_Manufacturer="keiso" JucePlugin_ManufacturerCode=0x4b656973 JucePlugin_PluginCode=0x52564254 JucePlugin_VersionString="1.1.0")
     target_link_libraries(ReviBeepTalkCapture PRIVATE juce::juce_audio_utils juce::juce_audio_processors juce::juce_dsp juce::juce_gui_basics PUBLIC juce::juce_recommended_config_flags juce::juce_recommended_warning_flags)
 endif()
