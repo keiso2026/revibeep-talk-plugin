@@ -1,4 +1,4 @@
-// Headless tests for ReviBeep Talk v1.0.0 (SPEC.md section 9).
+// Headless tests for ReviBeep Talk v1.1.0 (SPEC.md section 9).
 // Build with -DREVIBEEPTALK_BUILD_TESTS=ON and run the console app.
 // Optional: --render-samples <dir> also writes test-syllable WAVs
 // (ka / shi / tsu / n / legato phrase) rendered by the plugin DSP.
@@ -232,6 +232,29 @@ int main (int argc, char* argv[])
     {
         P p;
         check (P::factoryPresetNames().size() == 12, "factory presets == 12");
+        check (P::factoryPresetNames()[0] == "001: Clean Formant"
+               && P::factoryPresetNames()[11] == "012: Broken Speaker",
+               "factory preset names numbered, Clean Formant first");
+        // Fresh instance = 001 Clean Formant values + display.
+        check (std::abs (getParam (p, P::presetParameterID)) < 0.01f
+               && std::abs (getParam (p, P::formantParameterID)) < 0.01f
+               && std::abs (getParam (p, P::breathParameterID) - 20.0f) < 0.01f
+               && std::abs (getParam (p, P::consonantLevelParameterID)) < 0.01f
+               && std::abs (getParam (p, P::consonantTimeParameterID) - 100.0f) < 0.01f
+               && std::abs (getParam (p, P::vibratoRateParameterID) - 5.5f) < 0.01f
+               && std::abs (getParam (p, P::vibratoDepthParameterID) - 25.0f) < 0.01f
+               && std::abs (getParam (p, P::glideParameterID) - 60.0f) < 0.01f
+               && std::abs (getParam (p, P::beepAmountParameterID)) < 0.01f
+               && std::abs (getParam (p, P::pwmRateParameterID) - 16000.0f) < 1.0f
+               && std::abs (getParam (p, P::speakerParameterID)) < 0.01f
+               && std::abs (getParam (p, P::masterParameterID)) < 0.01f,
+               "fresh instance defaults = 001 Clean Formant");
+        {
+            std::unique_ptr<juce::AudioProcessorEditor> ed (p.createEditor());
+            auto* editor = static_cast<ReviBeepTalkAudioProcessorEditor*> (ed.get());
+            check (editor->getDisplayedPresetText() == "001: Clean Formant",
+                   "fresh editor displays 001: Clean Formant");
+        }
         check (p.acceptsMidi(), "accepts MIDI (instrument)");
         check (p.getValueTreeState().getParameter ("bypass") == nullptr,
                "no bypass parameter (instrument rule)");
@@ -527,8 +550,8 @@ int main (int argc, char* argv[])
         p.prepareToPlay (SR, 512);
         setParam (p, P::masterParameterID, -6.0f);
         setParam (p, P::glideParameterID, 123.0f);
-        // Factory preset 1 (PC Beeper) via parameter + processBlock.
-        setParam (p, P::presetParameterID, 1.0f);
+        // Factory preset 2 (003 PC Beeper) via parameter + processBlock.
+        setParam (p, P::presetParameterID, 2.0f);
         render (p, 0.05, {});
         std::printf ("after factory preset: master %.1f beep %.0f glide %.0f\n",
                      getParam (p, P::masterParameterID),
@@ -537,9 +560,9 @@ int main (int argc, char* argv[])
         check (std::abs (getParam (p, P::masterParameterID) + 6.0f) < 0.01f,
                "factory preset does not touch Master");
         check (std::abs (getParam (p, P::beepAmountParameterID) - 100.0f) < 0.01f,
-               "factory preset values applied (PC Beeper beep=100)");
-        check (std::abs (getParam (p, P::glideParameterID) - 123.0f) < 0.01f,
-               "preset leaves unlisted parameters alone (glide)");
+               "factory preset values applied (003 PC Beeper beep=100)");
+        check (std::abs (getParam (p, P::glideParameterID) - 60.0f) < 0.01f,
+               "preset sets all parameters (glide reset to table value)");
 
         auto snap = p.captureParameterSnapshot();
         check (snap.values.find (P::masterParameterID) == snap.values.end(),
@@ -578,6 +601,98 @@ int main (int argc, char* argv[])
         check (p.deleteUserPreset (name), "user preset delete");
     }
 
+    // --- Factory presets set ALL ten parameters (v1.1.0) ---
+    {
+        // Expected table (SPEC section 5): formant, breath,
+        // consLevel, consTime, vibRate, vibDepth, glide, beep,
+        // pwmHz, speaker.
+        static const float expected[12][10] = {
+            {   0, 20, 0, 100, 5.5f, 25, 60,   0, 16000,   0 },
+            {   0, 15, 0, 100, 5.5f, 25, 60,  70, 16000,  60 },
+            {   0,  5, 0, 100, 5.5f, 25, 60, 100, 12000,  85 },
+            { -10, 15, 0, 130, 5.5f, 25, 60,  85,  8000,  75 },
+            {   0, 15, 0, 100, 6.0f, 45, 40,  55, 20000,  60 },
+            {  35, 25, 0, 100, 5.5f, 25, 60,  60, 16000,  60 },
+            { -30,  8, 0, 100, 5.5f, 10, 90,  70, 16000,  60 },
+            { -15, 15, 0,  80, 5.5f,  0,  0,  80, 16000,  60 },
+            {   0, 85, 0, 100, 5.5f, 25, 60,  50, 16000,  50 },
+            {   5, 15, 0, 100, 5.5f, 25, 60,  25, 16000, 100 },
+            {  18, 30, 0, 100, 5.8f, 35, 60,  70, 16000,  60 },
+            {   0, 15, 4, 100, 5.5f, 25, 60, 100,  5000,  90 },
+        };
+        const char* const ids[10] = {
+            P::formantParameterID, P::breathParameterID,
+            P::consonantLevelParameterID, P::consonantTimeParameterID,
+            P::vibratoRateParameterID, P::vibratoDepthParameterID,
+            P::glideParameterID, P::beepAmountParameterID,
+            P::pwmRateParameterID, P::speakerParameterID
+        };
+        const float maxed[10] = { 50, 100, 12, 200, 8, 100, 300, 100, 32000, 100 };
+        P p;
+        p.prepareToPlay (SR, 512);
+        for (int i = 0; i < 12; ++i)
+        {
+            for (int j = 0; j < 10; ++j)
+                setParam (p, ids[j], maxed[j]);
+            setParam (p, P::masterParameterID, -6.0f);
+            setParam (p, P::presetParameterID, (float) i);
+            p.requestPresetReapply (i);
+            render (p, 0.02, {});
+            bool ok = std::abs (getParam (p, P::masterParameterID) + 6.0f) < 0.01f;
+            for (int j = 0; j < 10; ++j)
+                ok = ok && std::abs (getParam (p, ids[j]) - expected[i][j])
+                               < (j == 8 ? 1.0f : 0.01f);
+            char msg[96];
+            std::snprintf (msg, sizeof (msg),
+                           "preset %s sets all 10 parameters, Master kept",
+                           P::factoryPresetNames()[i].toRawUTF8());
+            check (ok, msg);
+        }
+    }
+
+    // --- User preset numbering in menu and button (013: ...) ---
+    {
+        P p;
+        p.prepareToPlay (SR, 512);
+        const juce::String name = "ReviBeepTalk Numbering Test";
+        keisoplug::deleteUserPreset (name);
+        check (p.saveUserPreset (name), "numbering test user preset saved");
+        const int userIndex = p.getUserPresetNames().indexOf (name);
+        const juce::String expectedText =
+            juce::String (12 + userIndex + 1).paddedLeft ('0', 3)
+            + ": User: " + name;
+        std::unique_ptr<juce::AudioProcessorEditor> ed (p.createEditor());
+        auto* editor = static_cast<ReviBeepTalkAudioProcessorEditor*> (ed.get());
+        juce::PopupMenu capturedMenu;
+        std::function<void (int)> menuCallback;
+        editor->setPresetMenuPresenter (
+            [&] (juce::PopupMenu menu, std::function<void (int)> cb)
+            {
+                capturedMenu = menu;
+                menuCallback = cb;
+            });
+        editor->openPresetMenu();
+        juce::String menuText;
+        int userItemId = 0;
+        juce::PopupMenu::MenuItemIterator it (capturedMenu);
+        while (it.next())
+        {
+            if (it.getItem().text == expectedText)
+            {
+                menuText = it.getItem().text;
+                userItemId = it.getItem().itemID;
+            }
+        }
+        std::printf ("user preset menu text \"%s\" expected \"%s\"\n",
+                     menuText.toRawUTF8(), expectedText.toRawUTF8());
+        check (menuText == expectedText && userItemId >= 1000,
+               "user preset numbered in menu (PC+1)");
+        menuCallback (userItemId);
+        check (editor->getDisplayedPresetText() == expectedText,
+               "user preset numbered on preset button");
+        p.deleteUserPreset (name);
+    }
+
     // --- Editor sequences: menu open/reopen/dismiss/re-select ---
     {
         P p;
@@ -593,16 +708,16 @@ int main (int argc, char* argv[])
                 ++presenterCalls;
                 menuCallback = cb;
             });
-        // Select preset 2 (Toy Speech, menu id 3) through the menu.
+        // Select 004 Toy Speech (menu id 4) through the menu.
         editor->openPresetMenu();
-        menuCallback (3);
+        menuCallback (4);
         render (p, 0.05, {});
         check (std::abs (getParam (p, P::beepAmountParameterID) - 85.0f) < 0.01f,
                "editor menu selects factory preset");
         // Tweak, then re-select the SAME preset: must re-apply.
         setParam (p, P::beepAmountParameterID, 10.0f);
         editor->openPresetMenu();
-        menuCallback (3);
+        menuCallback (4);
         render (p, 0.05, {});
         check (std::abs (getParam (p, P::beepAmountParameterID) - 85.0f) < 0.01f,
                "re-selecting current preset re-applies it");
@@ -623,7 +738,7 @@ int main (int argc, char* argv[])
                      editor->getDisplayedPresetText().toRawUTF8());
         check (presenterCalls == 5 && editor->getPresetMenuOpenCount() == 5,
                "preset menu opens every time");
-        check (editor->getDisplayedPresetText() == "Toy Speech",
+        check (editor->getDisplayedPresetText() == "004: Toy Speech",
                "editor display follows selected preset");
     }
 
@@ -631,11 +746,20 @@ int main (int argc, char* argv[])
     {
         P p;
         p.prepareToPlay (SR, 512);
-        render (p, 0.05, { { 0.0, juce::MidiMessage::programChange (1, 3) } });
+        setParam (p, P::beepAmountParameterID, 77.0f);
+        render (p, 0.05, { { 0.0, juce::MidiMessage::programChange (1, 0) } });
         p.applyPendingProgramChange(); // message-thread step
         render (p, 0.05, {});
-        check (std::abs (getParam (p, P::beepAmountParameterID) - 0.0f) < 0.01f,
-               "PC 3 selects Clean Formant (beep=0)");
+        check (std::abs (getParam (p, P::beepAmountParameterID) - 0.0f) < 0.01f
+               && std::abs (getParam (p, P::presetParameterID)) < 0.01f,
+               "PC 0 selects 001 Clean Formant (beep=0)");
+        render (p, 0.05, { { 0.0, juce::MidiMessage::programChange (1, 11) } });
+        p.applyPendingProgramChange();
+        render (p, 0.05, {});
+        check (std::abs (getParam (p, P::beepAmountParameterID) - 100.0f) < 0.01f
+               && std::abs (getParam (p, P::consonantLevelParameterID) - 4.0f) < 0.01f
+               && std::abs (getParam (p, P::presetParameterID) - 11.0f) < 0.01f,
+               "PC 11 selects 012 Broken Speaker");
 
         const juce::String name = "ReviBeepTalk PC Test";
         keisoplug::deleteUserPreset (name);
@@ -763,7 +887,8 @@ int main (int argc, char* argv[])
                                     double seconds)
             {
                 P p;
-                p.prepareToPlay (SR, 512); // factory defaults (Beep Talk)
+                p.prepareToPlay (SR, 512);
+                setParam (p, P::presetParameterID, 1.0f); // 002 Beep Talk
                 auto x = render (p, seconds, ev);
                 const bool ok = writeWav (dir.getChildFile (file), x);
                 std::printf ("render %s: %s (%.2f s, peak %.3f)\n",
