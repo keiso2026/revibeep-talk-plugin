@@ -21,6 +21,14 @@ namespace
 constexpr int userPresetIdBase = 1000;
 constexpr int saveActionId = 9001;
 constexpr int deleteActionId = 9002;
+// User presets continue the factory numbering: the first user
+// preset is program change 12, displayed as "013: User: <name>".
+juce::String numberedUserPresetName (int userIndex, const juce::String& name,
+                                     int numFactory)
+{
+    return juce::String (numFactory + userIndex + 1).paddedLeft ('0', 3)
+           + ": User: " + name;
+}
 const char* const consonantLabels[15] = {
     "none", "k", "g", "s", "z", "t", "d", "n",
     "h", "b", "p", "m", "y", "r", "w"
@@ -278,7 +286,9 @@ void ReviBeepTalkAudioProcessorEditor::openPresetMenu()
         menu.addSeparator();
         menu.addSectionHeader ("User Presets");
         for (int i = 0; i < userPresetNames.size(); ++i)
-            menu.addItem (userPresetIdBase + i, "User: " + userPresetNames[i],
+            menu.addItem (userPresetIdBase + i,
+                          numberedUserPresetName (i, userPresetNames[i],
+                                                  factoryPresetNames.size()),
                           true, currentId == userPresetIdBase + i);
     }
     menu.addSeparator();
@@ -332,7 +342,9 @@ void ReviBeepTalkAudioProcessorEditor::refreshPresetSelectionDisplay()
     juce::String text;
     if (displayedPresetId >= userPresetIdBase
         && displayedPresetId < userPresetIdBase + userPresetNames.size())
-        text = "User: " + userPresetNames[displayedPresetId - userPresetIdBase];
+        text = numberedUserPresetName (displayedPresetId - userPresetIdBase,
+                                       userPresetNames[displayedPresetId - userPresetIdBase],
+                                       factoryPresetNames.size());
     else if (displayedPresetId >= 1 && displayedPresetId <= factoryPresetNames.size())
         text = factoryPresetNames[displayedPresetId - 1];
     presetBox.setDisplayedText (text);

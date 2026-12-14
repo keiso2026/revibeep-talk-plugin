@@ -19,10 +19,15 @@ ReviBeepTalkAudioProcessor::~ReviBeepTalkAudioProcessor() = default;
 
 const juce::StringArray& ReviBeepTalkAudioProcessor::factoryPresetNames()
 {
+    // Display names carry the 1-based number matching program
+    // change + 1 (PC 0 = "001: Clean Formant", v1.1.0). Clean
+    // Formant is first and is the power-on default.
     static const juce::StringArray names {
-        "Beep Talk", "PC Beeper", "Toy Speech", "Clean Formant",
-        "Chip Singer", "Child Beep", "Deep Narrator", "Robot Announcer",
-        "Whisper Beep", "Telephone Voice", "Bright Voice", "Broken Speaker"
+        "001: Clean Formant", "002: Beep Talk", "003: PC Beeper",
+        "004: Toy Speech", "005: Chip Singer", "006: Child Beep",
+        "007: Deep Narrator", "008: Robot Announcer",
+        "009: Whisper Beep", "010: Telephone Voice",
+        "011: Bright Voice", "012: Broken Speaker"
     };
     return names;
 }
@@ -41,12 +46,16 @@ ReviBeepTalkAudioProcessor::createParameterLayout()
     auto db = juce::AudioParameterFloatAttributes().withLabel ("dB")
         .withStringFromValueFunction ([] (float v, int) { return juce::String (v, 1) + " dB"; });
 
+    // Parameter defaults are the 001 Clean Formant values (v1.1.0),
+    // so a fresh instance, double-click reset and the displayed
+    // preset all agree. State restore overwrites every parameter
+    // from the saved tree, so existing projects are unaffected.
     layout.add (std::make_unique<juce::AudioParameterFloat> (
         juce::ParameterID { formantParameterID, 1 }, "Formant",
         juce::NormalisableRange<float> (-50.0f, 50.0f, 0.5f), 0.0f, signedPct));
     layout.add (std::make_unique<juce::AudioParameterFloat> (
         juce::ParameterID { breathParameterID, 1 }, "Breath",
-        juce::NormalisableRange<float> (0.0f, 100.0f, 0.5f), 15.0f, pct));
+        juce::NormalisableRange<float> (0.0f, 100.0f, 0.5f), 20.0f, pct));
     layout.add (std::make_unique<juce::AudioParameterFloat> (
         juce::ParameterID { consonantLevelParameterID, 1 }, "Consonant Level",
         juce::NormalisableRange<float> (-24.0f, 12.0f, 0.1f), 0.0f, db));
@@ -70,7 +79,7 @@ ReviBeepTalkAudioProcessor::createParameterLayout()
             .withStringFromValueFunction ([] (float v, int) { return juce::String ((int) std::lround (v)) + " ms"; })));
     layout.add (std::make_unique<juce::AudioParameterFloat> (
         juce::ParameterID { beepAmountParameterID, 1 }, "Beep Amount",
-        juce::NormalisableRange<float> (0.0f, 100.0f, 0.5f), 70.0f, pct));
+        juce::NormalisableRange<float> (0.0f, 100.0f, 0.5f), 0.0f, pct));
     // PWM rate: skew so the low end (where the character changes
     // fastest) gets most of the knob travel.
     auto pwmRange = juce::NormalisableRange<float> (4000.0f, 32000.0f, 10.0f);
@@ -82,7 +91,7 @@ ReviBeepTalkAudioProcessor::createParameterLayout()
             .withStringFromValueFunction ([] (float v, int) { return juce::String (v / 1000.0f, 1) + " kHz"; })));
     layout.add (std::make_unique<juce::AudioParameterFloat> (
         juce::ParameterID { speakerParameterID, 1 }, "Speaker",
-        juce::NormalisableRange<float> (0.0f, 100.0f, 0.5f), 60.0f, pct));
+        juce::NormalisableRange<float> (0.0f, 100.0f, 0.5f), 0.0f, pct));
     // Master: dB slider, excluded from presets/A/B (see header).
     layout.add (std::make_unique<juce::AudioParameterFloat> (
         juce::ParameterID { masterParameterID, 1 }, "Master",
@@ -215,46 +224,43 @@ void ReviBeepTalkAudioProcessor::applyPresetIfChanged()
 
 void ReviBeepTalkAudioProcessor::applyFactoryPreset (int index)
 {
-    // SPEC section 5. A preset sets only the parameters it lists
-    // (NaN = leave as-is); Master and the selected syllable are
-    // never touched.
+    // SPEC section 5. Since v1.1.0 every factory preset sets ALL
+    // ten voice parameters (the v1.0.0 "only listed parameters"
+    // behaviour confused the user: e.g. Consonant Level never
+    // changed). Values not listed in the original spec are the
+    // former parameter defaults. Master and the selected syllable
+    // are never touched.
     struct P
     {
         float formant, breath, consLevel, consTime, vibRate, vibDepth,
               glide, beep, pwmKHz, speaker;
     };
-    const float nan = std::numeric_limits<float>::quiet_NaN();
-    //        form breath consL consT vibR vibD glide beep pwm  spk
+    //        form breath consL consT vibR  vibD glide beep pwm  spk
     static const P presets[12] = {
-        {    0,   15,    0,  100, 5.5f,  25,   60,  70, 16,  60 }, // Beep Talk (defaults)
-        {  nan,    5,  nan,  nan,  nan, nan,  nan, 100, 12,  85 }, // PC Beeper
-        {  -10,  nan,  nan,  130,  nan, nan,  nan,  85,  8,  75 }, // Toy Speech
-        {  nan,   20,  nan,  nan,  nan, nan,  nan,   0, nan,  0 }, // Clean Formant
-        {  nan,  nan,  nan,  nan, 6.0f,  45,   40,  55, 20, nan }, // Chip Singer
-        {   35,   25,  nan,  nan,  nan, nan,  nan,  60, nan, nan }, // Child Beep
-        {  -30,    8,  nan,  nan,  nan,  10,   90, nan, nan, nan }, // Deep Narrator
-        {  -15,  nan,  nan,   80,  nan,   0,    0,  80, nan, nan }, // Robot Announcer
-        {  nan,   85,  nan,  nan,  nan, nan,  nan,  50, nan,  50 }, // Whisper Beep
-        {    5,  nan,  nan,  nan,  nan, nan,  nan,  25, nan, 100 }, // Telephone Voice
-        {   18,   30,  nan,  nan, 5.8f,  35,  nan, nan, nan, nan }, // Bright Voice
-        {  nan,  nan,    4,  nan,  nan, nan,  nan, 100,  5,  90 }, // Broken Speaker
+        {    0,   20,    0,  100, 5.5f,  25,   60,   0, 16,   0 }, // 001 Clean Formant (default)
+        {    0,   15,    0,  100, 5.5f,  25,   60,  70, 16,  60 }, // 002 Beep Talk
+        {    0,    5,    0,  100, 5.5f,  25,   60, 100, 12,  85 }, // 003 PC Beeper
+        {  -10,   15,    0,  130, 5.5f,  25,   60,  85,  8,  75 }, // 004 Toy Speech
+        {    0,   15,    0,  100, 6.0f,  45,   40,  55, 20,  60 }, // 005 Chip Singer
+        {   35,   25,    0,  100, 5.5f,  25,   60,  60, 16,  60 }, // 006 Child Beep
+        {  -30,    8,    0,  100, 5.5f,  10,   90,  70, 16,  60 }, // 007 Deep Narrator
+        {  -15,   15,    0,   80, 5.5f,   0,    0,  80, 16,  60 }, // 008 Robot Announcer
+        {    0,   85,    0,  100, 5.5f,  25,   60,  50, 16,  50 }, // 009 Whisper Beep
+        {    5,   15,    0,  100, 5.5f,  25,   60,  25, 16, 100 }, // 010 Telephone Voice
+        {   18,   30,    0,  100, 5.8f,  35,   60,  70, 16,  60 }, // 011 Bright Voice
+        {    0,   15,    4,  100, 5.5f,  25,   60, 100,  5,  90 }, // 012 Broken Speaker
     };
     const auto& pr = presets[juce::jlimit (0, 11, index)];
-    auto set = [this] (const char* id, float v)
-    {
-        if (! std::isnan (v))
-            setParameterValue (id, v);
-    };
-    set (formantParameterID, pr.formant);
-    set (breathParameterID, pr.breath);
-    set (consonantLevelParameterID, pr.consLevel);
-    set (consonantTimeParameterID, pr.consTime);
-    set (vibratoRateParameterID, pr.vibRate);
-    set (vibratoDepthParameterID, pr.vibDepth);
-    set (glideParameterID, pr.glide);
-    set (beepAmountParameterID, pr.beep);
-    set (pwmRateParameterID, std::isnan (pr.pwmKHz) ? nan : pr.pwmKHz * 1000.0f);
-    set (speakerParameterID, pr.speaker);
+    setParameterValue (formantParameterID, pr.formant);
+    setParameterValue (breathParameterID, pr.breath);
+    setParameterValue (consonantLevelParameterID, pr.consLevel);
+    setParameterValue (consonantTimeParameterID, pr.consTime);
+    setParameterValue (vibratoRateParameterID, pr.vibRate);
+    setParameterValue (vibratoDepthParameterID, pr.vibDepth);
+    setParameterValue (glideParameterID, pr.glide);
+    setParameterValue (beepAmountParameterID, pr.beep);
+    setParameterValue (pwmRateParameterID, pr.pwmKHz * 1000.0f);
+    setParameterValue (speakerParameterID, pr.speaker);
 }
 
 // MIDI program change -> preset (SPEC 3.1, ReviChip 77 pattern).
